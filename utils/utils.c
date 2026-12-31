@@ -8,7 +8,6 @@
 void asignarMenuUsuario (stUsuario usuarioLog);
 void menuRaizAdmin(stUsuario usuarioLog);
 void menuRaizUsuario(stUsuario usuarioLog);
-static int crearAdminDemo(const char *ruta);
 
 static int crearAdminDemo(const char *ruta)
 {
@@ -62,23 +61,23 @@ void inicioDeSecion()
     int i=0,flag=0;
     stUsuario usuarioLogeado;
     const char *ruta = "usuarios/usuario.bin";
-FILE *archi = fopen(ruta, "rb");
+    FILE *archi = fopen(ruta, "rb");
 
-if (archi == NULL && errno == ENOENT)
-{
-    if (!crearAdminDemo(ruta))
+    if (archi == NULL && errno == ENOENT)
     {
-        return;
+        if (!crearAdminDemo(ruta))
+        {
+            return;
+        }
+
+        archi = fopen(ruta, "rb");
     }
 
-    archi = fopen(ruta, "rb");
-}
-
-if (archi == NULL)
-{
-    perror("No se pudo abrir el archivo de usuarios");
-    return;
-}
+    if (archi == NULL)
+    {
+        perror("No se pudo abrir el archivo de usuarios");
+        return;
+    }
     while(i<3 && flag==0)
     {
         if(buscarGmail(archi,&usuarioLogeado)==1)
