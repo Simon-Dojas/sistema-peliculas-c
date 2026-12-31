@@ -1,0 +1,17 @@
+# Datos locales de la aplicación
+*.bin
+
+# Archivos generados al compilar
+/bin/
+/build/
+*.exe
+*.o
+*.obj
+*.log
+/build-warnings.txt
+
+# Configuración local y archivos de Code::Blocks
+/.vscode/
+*.cbp
+*.layout
+*.depend
