@@ -4,9 +4,45 @@
 #include "../visualizaciones/visualizaciones.h"
 
 #include <windows.h>
+#include <errno.h>
 void asignarMenuUsuario (stUsuario usuarioLog);
 void menuRaizAdmin(stUsuario usuarioLog);
 void menuRaizUsuario(stUsuario usuarioLog);
+static int crearAdminDemo(const char *ruta);
+
+static int crearAdminDemo(const char *ruta)
+{
+    const stUsuario admin = {
+        .idUsuario = 1,
+        .nombre = "Administrador demo",
+        .email = "admin.demo@example.com",
+        .contrasenia = "DemoAdmin26!",
+        .rol = "administrador",
+        .activo = 1
+    };
+
+    FILE *archivo = fopen(ruta, "wbx");
+    if (archivo == NULL)
+    {
+        perror("No se pudo crear el archivo de usuarios");
+        return 0;
+    }
+
+    size_t escritos = fwrite(&admin, sizeof admin, 1, archivo);
+    int resultadoCierre = fclose(archivo);
+
+    if (escritos != 1 || resultadoCierre != 0)
+    {
+        fprintf(stderr, "No se pudo guardar la cuenta demo.\n");
+        if (remove(ruta) != 0)
+        {
+            perror("No se pudo quitar el archivo incompleto");
+        }
+        return 0;
+    }
+
+    return 1;
+}
 
 ///INICIO DE SESION
 void prMenuInicioSesion(int *opcion)
@@ -25,12 +61,24 @@ void inicioDeSecion()
     system("cls");
     int i=0,flag=0;
     stUsuario usuarioLogeado;
-    FILE *archi = fopen("usuarios/usuario.bin","rb");
-    if (archi==NULL)
+    const char *ruta = "usuarios/usuario.bin";
+FILE *archi = fopen(ruta, "rb");
+
+if (archi == NULL && errno == ENOENT)
+{
+    if (!crearAdminDemo(ruta))
     {
-        printf("\nError al abrir el archivo.");
         return;
     }
+
+    archi = fopen(ruta, "rb");
+}
+
+if (archi == NULL)
+{
+    perror("No se pudo abrir el archivo de usuarios");
+    return;
+}
     while(i<3 && flag==0)
     {
         if(buscarGmail(archi,&usuarioLogeado)==1)

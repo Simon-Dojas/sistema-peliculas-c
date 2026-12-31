@@ -1,5 +1,6 @@
 # Datos locales de la aplicación
 *.bin
+*.bin.bak
 
 # Archivos generados al compilar
 /bin/
